@@ -13,11 +13,14 @@ from reranker.reranker import rerank_documents
 from generator.generator import generate_answer
 from guardrail.validator import build_guarded_generation_guard
 from utils.models import get_llm
+from graph.routing import (
+    route_after_grading,
+    route_after_classification,
+    route_after_refine,
+    route_after_guardrails,
+)
 
 # ---------------------------------------------------------------- config
-
-MAX_CORRECTION_RETRIES = 2
-MAX_GUARDRAILS_RETRIES = 2
 
 DEBUG = True
 
@@ -57,11 +60,6 @@ def _normalize_source(source: Optional[str]) -> Optional[str]:
         return str(path.relative_to(Path.cwd()))
     except ValueError:
         return source
-
-
-def _is_mixed(state: "AgentState") -> bool:
-    query_type = state.get("query_type")
-    return query_type is not None and query_type.query_type == "mixed"
 
 
 # ---------------------------------------------------------------- nodes
@@ -179,39 +177,6 @@ def guardrails_node(state: AgentState) -> dict:
 
 
 # ------------------------------------------------------------- routing
-
-
-def route_after_grading(state: AgentState) -> str:
-    if state.get("overall_grade") == "correct":
-        if _is_mixed(state):
-            return "web_search"
-        return "rerank"
-    return "classify"
-
-
-def route_after_classification(state: AgentState) -> str:
-    query_type = state.get("query_type")
-    qt = query_type.query_type if query_type is not None else None
-
-    if qt in ("repo_specific", "mixed"):
-        return "refine"
-    return "web_search"
-
-
-def route_after_refine(state: AgentState) -> str:
-    if state.get("correction_retry_count", 0) >= MAX_CORRECTION_RETRIES:
-        if _is_mixed(state):
-            return "web_search"
-        return "rerank"
-    return "retrieve"
-
-
-def route_after_guardrails(state: AgentState) -> str:
-    if state.get("guardrails_passed"):
-        return "end"
-    if state.get("guardrails_retry_count", 0) >= MAX_GUARDRAILS_RETRIES:
-        return "end"
-    return "generate"
 
 
 # ------------------------------------------------------------- build
