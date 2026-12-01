@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List
 from langchain_core.documents import Document
 from langchain_chroma import Chroma
 import hashlib
@@ -110,7 +110,7 @@ if __name__ == "__main__":
         where={"source": "src/graph/router.py"} 
     )
     
-    print(f"\n--- ID Stability Check for router.py ---")
+    print("\n--- ID Stability Check for router.py ---")
     print(f"Total chunks for this file: {len(router_data['ids'])}")
     for chunk_id in sorted(router_data['ids']):
         print(chunk_id)

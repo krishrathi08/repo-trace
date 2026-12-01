@@ -7,7 +7,7 @@ from typing import List, Optional, TypedDict
 
 from ragas import EvaluationDataset, evaluate
 from ragas.dataset_schema import SingleTurnSample
-from ragas.metrics import Faithfulness, ResponseRelevancy, ContextPrecision, LLMContextRecall
+from ragas.metrics import Faithfulness, ContextPrecision, LLMContextRecall
 from ragas.llms import LangchainLLMWrapper
 from ragas.embeddings import LangchainEmbeddingsWrapper
 

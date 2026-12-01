@@ -1,5 +1,4 @@
-from typing import List, Literal, Optional, TypedDict, Annotated, Dict
-import operator
+from typing import List, Literal, Optional, TypedDict
 from pathlib import Path
 
 from langchain_core.documents import Document
