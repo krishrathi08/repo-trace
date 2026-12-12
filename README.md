@@ -1,5 +1,7 @@
 # repo-trace
 
+[![CI](https://github.com/krishrathi08/repo-trace/actions/workflows/ci.yml/badge.svg)](https://github.com/krishrathi08/repo-trace/actions/workflows/ci.yml)
+
 A Corrective RAG (CRAG) assistant for onboarding to and debugging an unfamiliar codebase. Instead of retrieving-then-answering blindly, it grades its own retrieval quality, classifies *why* retrieval fell short, and corrects — refining the query, falling back to the web, or reranking — before it ever generates an answer.
 
 Tested end-to-end against a real, independently built codebase (`ai-data-analyst`, an AI-powered CSV data-analyst app), not a toy example — so every design decision and bug below came from an actual retrieval failure, not a synthetic one.
@@ -16,6 +18,7 @@ Tested end-to-end against a real, independently built codebase (`ai-data-analyst
 - [Known Limitations](#known-limitations)
 - [Evaluation Results](#evaluation-results)
 - [Setup / How to Run](#setup--how-to-run)
+- [Testing](#testing)
 - [Project Structure](#project-structure)
 - [What's Next](#whats-next--what-id-do-differently)
 
@@ -206,6 +209,20 @@ GROQ_API_KEY=...
 TAVILY_API_KEY=...
 ```
 
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `GROQ_API_KEY` | yes | - | All chat LLM calls |
+| `TAVILY_API_KEY` | yes | - | Web-search fallback |
+| `GROQ_GRADING_MODEL` | no | `openai/gpt-oss-20b` | Document grading |
+| `GROQ_GENERATION_MODEL` | no | `openai/gpt-oss-120b` | Answer generation |
+| `GROQ_JUDGE_MODEL` | no | `openai/gpt-oss-120b` | RAGAS judge |
+| `EMBEDDING_PROVIDER` | no | `huggingface` | `huggingface` (local) or `google` |
+| `HF_EMBEDDING_MODEL` | no | `BAAI/bge-small-en-v1.5` | Local embedding model |
+| `GOOGLE_API_KEY` | only for `google` | - | Gemini embeddings |
+| `GOOGLE_EMBEDDING_MODEL` | no | `gemini-embedding-001` | Gemini embedding model |
+| `REPO_TRACE_DATA_DIR` | no | `./data` | Clones and indexes |
+| `REPO_TRACE_MAX_FILES` | no | `400` | Max `.py`/`.md` files per repo |
+
 Copy `.env.example` to `.env` for the full list of optional overrides (model names, embedding provider). Groq has no embeddings API, so embeddings run locally by default; set `EMBEDDING_PROVIDER=google` plus `GOOGLE_API_KEY` to use Gemini embeddings instead. **Changing the embedding provider requires rebuilding the index.**
 
 **Install:**
@@ -242,6 +259,20 @@ python -m graph.build_graph
 ```bash
 python -m evals.ragas_eval
 ```
+
+---
+
+## Testing
+
+The unit tests run offline (no API keys, no model downloads): routing logic, grade aggregation, citation validation, GitHub URL parsing and ingestion.
+
+```bash
+pip install -r requirements-dev.txt
+ruff check .
+pytest
+```
+
+CI runs the same two commands on every push and pull request.
 
 ---
 
