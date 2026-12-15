@@ -1,9 +1,7 @@
 import re
-from typing import Dict, List, Optional
-from langchain_core.documents import Document
+from typing import Dict, Optional
 from guardrails.validators import Validator, register_validator, ValidationResult, PassResult, FailResult
 from guardrails import Guard
-from guardrails.errors import ValidationError
 
 INTERNAL_CITATION_PATTERN = re.compile(r"\[Internal:\s*([^\]]+)\]")
 WEB_CITATION_PATTERN = re.compile(r"\[Web:\s*([^\]]+)\]")
